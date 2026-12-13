@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { MOC_MAY_ASSETS } from '@/data/mocMayContent';
+import { MOC_MAY_ASSETS, MOC_MAY_CONTACT } from '@/data/mocMayContent';
 import { useShop } from '@/components/ShopContext';
 
 export function Header() {
@@ -12,7 +12,7 @@ export function Header() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled((window.scrollY || window.pageYOffset) > 24);
+      setIsScrolled((window.scrollY || window.pageYOffset) > 18);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
@@ -41,6 +41,22 @@ export function Header() {
   return (
     <>
       <header className={`site-header ${isScrolled ? 'is-scrolled' : ''}`}>
+        {/* Subtle top editorial bar */}
+        <div className="header-topbar">
+          <div className="container header-topbar-inner">
+            <span className="topbar-tagline">
+              ✦ Mộc Mây Chay · Nấu ăn như ở nhà — Mở cửa mỗi ngày 07:00 – 21:30
+            </span>
+            <div className="topbar-links">
+              <a href={MOC_MAY_CONTACT.phoneHref}>Hotline: {MOC_MAY_CONTACT.phoneDisplay}</a>
+              <span aria-hidden="true">·</span>
+              <a href={MOC_MAY_CONTACT.mapUrl} target="_blank" rel="noopener noreferrer">
+                Số 96 Hùng Vương, Long An
+              </a>
+            </div>
+          </div>
+        </div>
+
         <div className="container header-inner">
           <a href="#top" className="brand-logo" aria-label="Mộc Mây Chay Trang chủ">
             <span className="brand-logo-circle">
@@ -49,7 +65,7 @@ export function Header() {
             </span>
             <span className="brand-logo-text">
               <span className="brand-logo-name">MỘC MÂY</span>
-              <span className="brand-logo-sub">Ẩm thực chay</span>
+              <span className="brand-logo-sub">Ẩm thực chay · Bếp nhà</span>
             </span>
           </a>
 
@@ -71,16 +87,22 @@ export function Header() {
                   </a>
                   <ul className="dropdown-menu">
                     <li>
-                      <a href="#triet-ly" className="dropdown-link">
-                        Câu chuyện Mộc Mây
+                      <a href="#ve-moc-may" className="dropdown-link">
+                        Lời hẹn từ bếp nhà
                       </a>
                     </li>
                     <li>
-                      <a href="#nguyen-lieu" className="dropdown-link">
-                        Nông sản Việt
+                      <a href="#triet-ly" className="dropdown-link">
+                        Triết lý sống chậm
                       </a>
                     </li>
                   </ul>
+                </li>
+
+                <li className="nav-item">
+                  <a href="#nguyen-lieu" className="nav-link">
+                    Nông sản Việt
+                  </a>
                 </li>
 
                 <li className="nav-item has-dropdown">
@@ -98,28 +120,28 @@ export function Header() {
                   </a>
                   <ul className="dropdown-menu dropdown-menu--wide">
                     <li>
-                      <a href="#thuc-don" className="dropdown-link">
-                        Tất cả món chay
+                      <a href="#mam-com-nha" className="dropdown-link">
+                        Mâm cơm nhà gợi ý (Combo)
                       </a>
                     </li>
                     <li>
-                      <a href="#thuc-don" className="dropdown-link">
-                        Đặt món online
+                      <a href="#thuc-don-goi-mon" className="dropdown-link">
+                        Thực đơn gọi món lẻ
                       </a>
                       <ul className="dropdown-sublist">
                         <li>
-                          <a href="#thuc-don" className="dropdown-sublink">
-                            Món lẩu &amp; Món kho
+                          <a href="#thuc-don-goi-mon" className="dropdown-sublink">
+                            Món lẩu &amp; Món kho tộ
                           </a>
                         </li>
                         <li>
-                          <a href="#thuc-don" className="dropdown-sublink">
-                            Món xào, Canh &amp; Gỏi
+                          <a href="#thuc-don-goi-mon" className="dropdown-sublink">
+                            Món xào, Canh &amp; Gỏi thanh mát
                           </a>
                         </li>
                         <li>
-                          <a href="#thuc-don" className="dropdown-sublink">
-                            Ăn nhẹ &amp; Thức uống
+                          <a href="#thuc-don-goi-mon" className="dropdown-sublink">
+                            Tráng miệng &amp; Trà thảo mộc
                           </a>
                         </li>
                       </ul>
@@ -140,6 +162,14 @@ export function Header() {
                 </li>
               </ul>
             </nav>
+
+            <button
+              type="button"
+              className="header-book-btn"
+              onClick={() => openBooking()}
+            >
+              Đặt bàn
+            </button>
 
             <button
               type="button"
@@ -205,7 +235,7 @@ export function Header() {
               <path
                 d="M5 5L19 19M19 5L5 19"
                 stroke="currentColor"
-                strokeWidth="3"
+                strokeWidth="2.4"
                 strokeLinecap="round"
               />
             </svg>
@@ -233,16 +263,22 @@ export function Header() {
               </button>
               <ul className={`drawer-submenu ${openAccordions.about ? 'is-open' : ''}`}>
                 <li>
-                  <a href="#triet-ly" className="drawer-sublink" onClick={closeDrawer}>
-                    Câu chuyện Mộc Mây
+                  <a href="#ve-moc-may" className="drawer-sublink" onClick={closeDrawer}>
+                    Lời hẹn từ bếp nhà
                   </a>
                 </li>
                 <li>
-                  <a href="#nguyen-lieu" className="drawer-sublink" onClick={closeDrawer}>
-                    Nông sản Việt
+                  <a href="#triet-ly" className="drawer-sublink" onClick={closeDrawer}>
+                    Triết lý sống chậm
                   </a>
                 </li>
               </ul>
+            </li>
+
+            <li className="drawer-item">
+              <a href="#nguyen-lieu" className="drawer-link" onClick={closeDrawer}>
+                Nông sản Việt
+              </a>
             </li>
 
             <li className="drawer-item">
@@ -264,31 +300,14 @@ export function Header() {
               </button>
               <ul className={`drawer-submenu ${openAccordions.menu ? 'is-open' : ''}`}>
                 <li>
-                  <a href="#thuc-don" className="drawer-sublink" onClick={closeDrawer}>
-                    Tất cả món chay
+                  <a href="#mam-com-nha" className="drawer-sublink" onClick={closeDrawer}>
+                    Mâm cơm nhà gợi ý (Combo)
                   </a>
                 </li>
                 <li>
-                  <a href="#thuc-don" className="drawer-sublink" onClick={closeDrawer}>
-                    Đặt món online
+                  <a href="#thuc-don-goi-mon" className="drawer-sublink" onClick={closeDrawer}>
+                    Thực đơn gọi món lẻ
                   </a>
-                  <ul className="drawer-sublist-level3">
-                    <li>
-                      <a href="#thuc-don" className="drawer-sublink-l3" onClick={closeDrawer}>
-                        Món lẩu &amp; Món kho
-                      </a>
-                    </li>
-                    <li>
-                      <a href="#thuc-don" className="drawer-sublink-l3" onClick={closeDrawer}>
-                        Món xào, Canh &amp; Gỏi
-                      </a>
-                    </li>
-                    <li>
-                      <a href="#thuc-don" className="drawer-sublink-l3" onClick={closeDrawer}>
-                        Ăn nhẹ &amp; Thức uống
-                      </a>
-                    </li>
-                  </ul>
                 </li>
               </ul>
             </li>

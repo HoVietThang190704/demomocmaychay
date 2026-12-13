@@ -18,6 +18,7 @@ interface ShopContextValue {
   totalItems: number;
   subtotal: number;
   addItem: (dish: MenuDish) => void;
+  addBatchItems: (entries: { dish: MenuDish; quantity: number }[], label?: string) => void;
   updateQty: (dishId: string, delta: number) => void;
   removeItem: (dishId: string) => void;
   clearCart: () => void;
@@ -33,6 +34,7 @@ const ShopContext = createContext<ShopContextValue>({
   totalItems: 0,
   subtotal: 0,
   addItem: () => {},
+  addBatchItems: () => {},
   updateQty: () => {},
   removeItem: () => {},
   clearCart: () => {},
@@ -58,6 +60,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [todayStr, setTodayStr] = useState('');
   const [bookingConfirmation, setBookingConfirmation] = useState('');
+  const [toastMessage, setToastMessage] = useState('');
 
   useEffect(() => {
     setTodayStr(new Date().toISOString().split('T')[0]);
@@ -73,7 +76,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     setHydrated(true);
 
     const onScroll = () => {
-      setShowScrollTop((window.scrollY || window.pageYOffset) > 320);
+      setShowScrollTop((window.scrollY || window.pageYOffset) > 360);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
@@ -88,6 +91,12 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
       // Ignore storage errors
     }
   }, [cart, hydrated]);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = window.setTimeout(() => setToastMessage(''), 2600);
+    return () => window.clearTimeout(timer);
+  }, [toastMessage]);
 
   useEffect(() => {
     if (!isBookingOpen && !isCartOpen) return;
@@ -116,7 +125,32 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, { dish, quantity: 1 }];
     });
+    setToastMessage(`Đã thêm "${dish.name}" vào giỏ`);
   }, []);
+
+  const addBatchItems = useCallback(
+    (entries: { dish: MenuDish; quantity: number }[], label?: string) => {
+      const valid = entries.filter((e) => e.dish.price !== null && e.quantity > 0);
+      if (valid.length === 0) return;
+      setCart((prev) => {
+        const next = [...prev];
+        for (const entry of valid) {
+          const idx = next.findIndex((item) => item.dish.id === entry.dish.id);
+          if (idx >= 0) {
+            next[idx] = {
+              ...next[idx],
+              quantity: next[idx].quantity + entry.quantity,
+            };
+          } else {
+            next.push({ dish: entry.dish, quantity: entry.quantity });
+          }
+        }
+        return next;
+      });
+      setToastMessage(label ? `Đã thêm trọn "${label}" vào giỏ` : 'Đã thêm mâm cơm vào giỏ');
+    },
+    []
+  );
 
   const updateQty = useCallback((dishId: string, delta: number) => {
     setCart((prev) =>
@@ -184,6 +218,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
         totalItems,
         subtotal,
         addItem,
+        addBatchItems,
         updateQty,
         removeItem,
         clearCart,
@@ -196,25 +231,70 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     >
       {children}
 
-      {/* Desktop Floating Actions: Cart + Đặt bàn */}
-      <div className="floating-actions">
-        <button
-          type="button"
-          className="floating-pill floating-pill--cart"
-          onClick={openCart}
-          aria-label="Mở giỏ hàng đặt món"
-        >
-          <span>Giỏ hàng ({totalItems})</span>
-          {subtotal > 0 && <span>· {formatVnd(subtotal)}</span>}
-        </button>
+      {/* Micro Toast Feedback */}
+      <div
+        className={`order-toast ${toastMessage ? 'is-visible' : ''}`}
+        role="status"
+        aria-live="polite"
+      >
+        <span className="order-toast-dot" aria-hidden="true" />
+        <span>{toastMessage}</span>
+      </div>
 
-        <button
-          type="button"
-          className="floating-pill floating-pill--booking"
-          onClick={() => openBooking()}
-        >
-          Đặt bàn tại quán
-        </button>
+      {/* Centered Floating Order Dock (replaces Hum's bottom-right stacked pills) */}
+      <div className="floating-dock-wrap" aria-label="Thanh tác vụ nhanh Mộc Mây">
+        <div className="floating-dock">
+          <a href="#thuc-don" className="dock-action dock-action--menu">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M4 7H20M4 12H16M4 17H13"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span>Thực đơn</span>
+          </a>
+
+          <span className="dock-divider" aria-hidden="true" />
+
+          <button
+            type="button"
+            className="dock-action dock-action--booking"
+            onClick={() => openBooking()}
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect
+                x="4"
+                y="5"
+                width="16"
+                height="15"
+                rx="2.5"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              />
+              <path
+                d="M8 3.5V6.5M16 3.5V6.5M4 9.5H20"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span>Đặt bàn</span>
+          </button>
+
+          <button
+            type="button"
+            className={`dock-cart-pill ${totalItems > 0 ? 'has-items' : ''}`}
+            onClick={openCart}
+            aria-label={`Mở giỏ hàng (${totalItems} món)`}
+          >
+            <span className="dock-cart-badge">{totalItems}</span>
+            <span className="dock-cart-label">
+              {totalItems > 0 ? `Giỏ hàng · ${formatVnd(subtotal)}` : 'Giỏ hàng'}
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Scroll-to-Top Circle Button */}
@@ -234,24 +314,6 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
           />
         </svg>
       </button>
-
-      {/* Mobile Fixed Bottom Dual Bar */}
-      <div className="mobile-bottom-bar" aria-label="Tác vụ nhanh">
-        <button
-          type="button"
-          className="mobile-bar-btn mobile-bar-btn--primary"
-          onClick={() => openBooking()}
-        >
-          Đặt bàn
-        </button>
-        <button
-          type="button"
-          className="mobile-bar-btn mobile-bar-btn--secondary"
-          onClick={openCart}
-        >
-          Giỏ hàng ({totalItems})
-        </button>
-      </div>
 
       {/* Interactive Reservation Modal */}
       <div
