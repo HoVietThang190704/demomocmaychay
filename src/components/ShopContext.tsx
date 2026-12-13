@@ -58,6 +58,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [bookingPrefillNote, setBookingPrefillNote] = useState('');
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [showDock, setShowDock] = useState(false);
   const [todayStr, setTodayStr] = useState('');
   const [bookingConfirmation, setBookingConfirmation] = useState('');
   const [toastMessage, setToastMessage] = useState('');
@@ -76,7 +77,9 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     setHydrated(true);
 
     const onScroll = () => {
-      setShowScrollTop((window.scrollY || window.pageYOffset) > 360);
+      const y = window.scrollY || window.pageYOffset;
+      setShowDock(y > 220);
+      setShowScrollTop(y > 360);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
@@ -241,8 +244,11 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
         <span>{toastMessage}</span>
       </div>
 
-      {/* Centered Floating Order Dock (replaces Hum's bottom-right stacked pills) */}
-      <div className="floating-dock-wrap" aria-label="Thanh tác vụ nhanh Mộc Mây">
+      {/* Centered Floating Order Dock (slides in smoothly after scrolling past Hero) */}
+      <div
+        className={`floating-dock-wrap ${showDock ? 'is-visible' : ''}`}
+        aria-label="Thanh tác vụ nhanh Mộc Mây"
+      >
         <div className="floating-dock">
           <a href="#thuc-don" className="dock-action dock-action--menu">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
