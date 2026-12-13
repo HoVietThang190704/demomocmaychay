@@ -27,25 +27,11 @@ export interface VenueSlideItem {
 
 export interface IngredientPillarItem {
   id: number;
-  code: string;
-  originTag: string;
   image: string;
   alt: string;
   title: string;
   subtitle: string;
   description: string;
-  chefNote: string;
-  pairedDishIds: string[];
-}
-
-export interface FamilyComboItem {
-  id: string;
-  badge: string;
-  name: string;
-  servingLabel: string;
-  description: string;
-  coverImage: string;
-  items: { dishId: string; quantity: number }[];
 }
 
 export type MenuCategoryId =
@@ -231,92 +217,30 @@ export const VENUE_SLIDES: VenueSlideItem[] = [
 export const INGREDIENT_PILLARS: IngredientPillarItem[] = [
   {
     id: 1,
-    code: '01',
-    originTag: 'Phù sa đồng bằng',
     image: 'https://mocmaychay.vn/thumbs/420x545x1/upload/news/2026/10/05/material-1-1791181993.webp',
     alt: 'Gạo Nông Sản Việt',
     title: 'Gạo Nông Sản',
     subtitle: 'Dẻo thơm thuần khiết từ đất Việt',
     description:
       'Hạt gạo được chọn lọc từ những cánh đồng phù sa màu mỡ, giữ trọn độ dẻo bùi và hương thơm đồng nội, nâng niu từng chén cơm chay ấm nóng như bữa cơm nhà.',
-    chefNote: 'Hợp vị nhất cùng các món kho tộ đậm đà & canh chua thanh vị Nam Bộ.',
-    pairedDishIds: ['mit-kho-to', 'rau-cu-luoc-kho-quet', 'canh-chua'],
   },
   {
     id: 2,
-    code: '02',
-    originTag: 'Nông trại nấm sạch',
     image: 'https://mocmaychay.vn/thumbs/420x545x1/upload/news/2026/10/05/material-2-1791182005.webp',
     alt: 'Nấm Việt tươi ngon',
     title: 'Nấm Việt',
-    subtitle: 'Tinh túy ngọt lành từ thiên nhiên',
+    subtitle: 'Tinh túy từ thiên nhiên',
     description:
       'Nấm đùi gà, nấm đông cô và các loại nấm tươi bản địa mang lại vị ngọt thanh tự nhiên mà không cần gia vị cầu kỳ, tạo chiều sâu cho các món kho, xào và nước dùng lẩu.',
-    chefNote: 'Thu hoạch tươi mỗi sáng để giữ độ giòn mọng & hậu ngọt tự nhiên.',
-    pairedDishIds: ['chan-nam-kho-sa', 'bi-nu-xao-nam-dui-ga', 'lau-duong-sinh'],
   },
   {
     id: 3,
-    code: '03',
-    originTag: 'Đầm sen bản địa',
     image: 'https://mocmaychay.vn/thumbs/420x545x1/upload/news/2026/10/05/material-3-1791182018.webp',
     alt: 'Sen Việt thanh mát',
     title: 'Sen Việt',
-    subtitle: 'Bùi thơm, thanh mát & an tịnh',
+    subtitle: 'Bùi thơm, thanh mát',
     description:
-      'Từ ngó sen giòn mát, hạt sen bùi dịu đến lá sen ướp hương cơm hấp, mỗi thành phần từ sen và thảo mộc miền sông nước đều gợi nhắc sự thanh tịnh, nhẹ nhàng cho thực khách muốn sống chậm.',
-    chefNote: 'Thanh lọc vị giác, nhẹ bụng cho bữa trưa an yên hoặc buổi tối sum vầy.',
-    pairedDishIds: ['goi-rau-ma-kho-qua', 'dau-phu-bam-nam-xao-xuc-banh-da', 'tra-vai-hoa-hong'],
-  },
-];
-
-export const FAMILY_COMBOS: FamilyComboItem[] = [
-  {
-    id: 'mam-an-nhien-2-nguoi',
-    badge: 'Bán chạy cho cặp đôi',
-    name: 'Mâm Cơm Nhà An Nhiên',
-    servingLabel: 'Gợi ý 2 người · 4 món tròn vị',
-    description:
-      'Bữa cơm nhà ấm bụng với vị đậm của Mít Kho Tộ, vị giòn ngọt của Bí Nụ Xào Nấm Đùi Gà, bát Canh Chua thanh nhẹ và 2 phần Sữa Chua Nhà Làm tráng miệng.',
-    coverImage:
-      'https://mocmaychay.vn/watermarks/400x400x1/upload/product/2026/10/21/00662a2b7b2efb70a23f-1792570695.webp',
-    items: [
-      { dishId: 'mit-kho-to', quantity: 1 },
-      { dishId: 'bi-nu-xao-nam-dui-ga', quantity: 1 },
-      { dishId: 'canh-chua', quantity: 1 },
-      { dishId: 'sua-chua-nha-lam', quantity: 2 },
-    ],
-  },
-  {
-    id: 'mam-sum-vay-3-4-nguoi',
-    badge: 'Đậm vị bếp nhà',
-    name: 'Mâm Sum Vầy Mộc Mây',
-    servingLabel: 'Gợi ý 3 – 4 người · 4 món đặc sắc',
-    description:
-      'Kết hợp hài hòa giữa khai vị Chả Giò giòn rụm, Gỏi Rau Má Khổ Qua thanh mát, Chân Nấm Kho Sả thơm lừng và Rau Củ Luộc Kho Quẹt chuẩn vị quê hương.',
-    coverImage:
-      'https://mocmaychay.vn/watermarks/400x400x1/upload/product/2026/10/21/3e3b8c94dc915ccf0580-1792570804.webp',
-    items: [
-      { dishId: 'cha-gio', quantity: 1 },
-      { dishId: 'goi-rau-ma-kho-qua', quantity: 1 },
-      { dishId: 'chan-nam-kho-sa', quantity: 1 },
-      { dishId: 'rau-cu-luoc-kho-quet', quantity: 1 },
-    ],
-  },
-  {
-    id: 'mam-lau-duong-sinh-doan-vien',
-    badge: 'Tiệc gia đình',
-    name: 'Mâm Lẩu Dưỡng Sinh Đoàn Viên',
-    servingLabel: 'Gợi ý 4 – 5 người · Lẩu & món ăn kèm',
-    description:
-      'Nồi Lẩu Dưỡng Sinh thảo mộc nghi ngút khói dùng kèm Đậu Phụ Bằm Nấm Xào Xúc Bánh Đa và 2 ly Trà Đào Cam Sả tươi mát cho buổi tối quây quần.',
-    coverImage:
-      'https://mocmaychay.vn/watermarks/700x700x1/upload/product/2026/10/29/55bff14c-c753-46e1-bd7d-514e386b58cc-1793238511.webp',
-    items: [
-      { dishId: 'lau-duong-sinh', quantity: 1 },
-      { dishId: 'dau-phu-bam-nam-xao-xuc-banh-da', quantity: 1 },
-      { dishId: 'tra-dao-cam-sa', quantity: 2 },
-    ],
+      'Từ ngó sen giòn mát, hạt sen bùi dịu đến lá sen ướp hương cơm hấp, mỗi thành phần từ sen đều gợi nhắc sự thanh tịnh, nhẹ nhàng cho thực khách muốn sống chậm.',
   },
 ];
 
