@@ -8,6 +8,7 @@ import {
   formatVnd,
 } from '@/data/mocMayContent';
 import { useShop } from '@/components/ShopContext';
+import { LotusCloudDivider } from '@/components/BotanicalMotifs';
 
 export function MenuOrderSection() {
   const [activeCategory, setActiveCategory] = useState<MenuCategoryId>('all');
@@ -31,11 +32,15 @@ export function MenuOrderSection() {
       <div className="container">
         <header className="menu-header">
           <span className="section-eyebrow">Thực đơn Mộc Mây Chay</span>
-          <h2 className="menu-title">Thanh lành từ những điều gần gũi</h2>
+          <h2 className="menu-title">
+            <span className="nowrap">Thanh lành</span>{' '}
+            <span className="nowrap">từ những điều gần gũi</span>
+          </h2>
           <p className="menu-subtitle">
-            Chọn món ăn chay yêu thích từ thực đơn thật của Mộc Mây Chay để thêm vào giỏ hàng và
-            thanh toán online nhanh chóng.
+            Mỗi món ăn được nấu ấm nóng như bữa cơm nhà. Chọn món chay yêu thích để đặt giao tận nơi
+            hoặc chuẩn bị trước khi ghé quán.
           </p>
+          <LotusCloudDivider className="menu-header-divider" />
         </header>
 
         <div className="menu-tabs" role="tablist" aria-label="Danh mục món ăn">
@@ -65,6 +70,9 @@ export function MenuOrderSection() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={dish.image} alt={dish.name} loading="lazy" />
                   <span className="dish-category-tag">{dish.categoryLabel}</span>
+                  {dish.featured && (
+                    <span className="dish-featured-tag">Bếp khuyên dùng</span>
+                  )}
                 </div>
 
                 <div className="dish-body">

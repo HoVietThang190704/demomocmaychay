@@ -32,15 +32,15 @@ const ShopContext = createContext<ShopContextValue>({
   cart: [],
   totalItems: 0,
   subtotal: 0,
-  addItem: () => {},
-  updateQty: () => {},
-  removeItem: () => {},
-  clearCart: () => {},
-  openCart: () => {},
-  closeCart: () => {},
+  addItem: () => { },
+  updateQty: () => { },
+  removeItem: () => { },
+  clearCart: () => { },
+  openCart: () => { },
+  closeCart: () => { },
   isCartOpen: false,
-  openBooking: () => {},
-  closeBooking: () => {},
+  openBooking: () => { },
+  closeBooking: () => { },
 });
 
 export function useShop() {
@@ -58,6 +58,9 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [todayStr, setTodayStr] = useState('');
   const [bookingConfirmation, setBookingConfirmation] = useState('');
+  const [dragY, setDragY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartY = React.useRef<number | null>(null);
 
   useEffect(() => {
     setTodayStr(new Date().toISOString().split('T')[0]);
@@ -152,7 +155,35 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     setIsBookingOpen(true);
   }, []);
 
-  const closeBooking = useCallback(() => setIsBookingOpen(false), []);
+  const closeBooking = useCallback(() => {
+    setDragY(0);
+    setIsDragging(false);
+    setIsBookingOpen(false);
+  }, []);
+
+  const handleSheetTouchStart = (e: React.TouchEvent) => {
+    if (!e.touches[0]) return;
+    dragStartY.current = e.touches[0].clientY;
+    setIsDragging(true);
+  };
+
+  const handleSheetTouchMove = (e: React.TouchEvent) => {
+    if (dragStartY.current === null || !e.touches[0]) return;
+    const delta = e.touches[0].clientY - dragStartY.current;
+    if (delta > 0) {
+      setDragY(delta);
+    }
+  };
+
+  const handleSheetTouchEnd = () => {
+    setIsDragging(false);
+    dragStartY.current = null;
+    if (dragY > 72) {
+      closeBooking();
+    } else {
+      setDragY(0);
+    }
+  };
 
   const totalItems = useMemo(
     () => cart.reduce((sum, item) => sum + item.quantity, 0),
@@ -253,7 +284,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
         </button>
       </div>
 
-      {/* Interactive Reservation Modal */}
+      {/* Interactive Reservation Modal (Desktop Centered / Mobile Bottom Sheet) */}
       <div
         className={`modal-overlay ${isBookingOpen ? 'is-open' : ''}`}
         aria-hidden={!isBookingOpen}
@@ -264,86 +295,116 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
           if (e.target === e.currentTarget) closeBooking();
         }}
       >
-        <div className="modal-card">
-          <button
-            type="button"
-            className="modal-close"
-            onClick={closeBooking}
-            aria-label="Đóng cửa sổ đặt bàn"
+        <div
+          className="modal-card"
+          style={
+            dragY > 0
+              ? {
+                  transform: `translateY(${dragY}px)`,
+                  transition: isDragging ? 'none' : undefined,
+                }
+              : undefined
+          }
+        >
+          {/* Mobile Bottom Sheet Drag Handle + Header swipe zone */}
+          <div
+            className="sheet-swipe-area"
+            onTouchStart={handleSheetTouchStart}
+            onTouchMove={handleSheetTouchMove}
+            onTouchEnd={handleSheetTouchEnd}
           >
-            ✕
-          </button>
-          <div className="modal-header">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={MOC_MAY_ASSETS.logo} alt="Mộc Mây Chay" className="modal-logo" />
-            <h2 className="modal-title" id="bookingModalTitle">
-              Đặt bàn tại Mộc Mây Chay
-            </h2>
-            <p className="modal-subtitle">{MOC_MAY_CONTACT.address}</p>
+            <div className="sheet-grabber-zone" aria-hidden="true">
+              <span className="sheet-grabber" />
+            </div>
+
+            <button
+              type="button"
+              className="modal-close"
+              onClick={closeBooking}
+              aria-label="Đóng cửa sổ đặt bàn"
+            >
+              ✕
+            </button>
+
+            <div className="modal-header">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={MOC_MAY_ASSETS.logo} alt="Mộc Mây Chay" className="modal-logo" />
+              <div className="modal-header-text">
+                <h2 className="modal-title" id="bookingModalTitle">
+                  Đặt bàn tại Mộc Mây Chay
+                </h2>
+                <p className="modal-subtitle">{MOC_MAY_CONTACT.address}</p>
+              </div>
+            </div>
           </div>
 
           <form className="booking-form" onSubmit={handleBookingSubmit}>
-            <div className="form-row form-row--3col">
-              <label className="form-field">
-                <span>Ngày dùng bữa</span>
-                <input
-                  type="date"
-                  name="date"
-                  defaultValue={todayStr}
-                  min={todayStr || undefined}
-                  required
-                />
-              </label>
-              <label className="form-field">
-                <span>Giờ đến</span>
-                <select name="time" defaultValue="18:30" required>
-                  <option value="09:00">09:00</option>
-                  <option value="11:30">11:30</option>
-                  <option value="12:30">12:30</option>
-                  <option value="18:00">18:00</option>
-                  <option value="18:30">18:30</option>
-                  <option value="19:30">19:30</option>
-                </select>
-              </label>
-              <label className="form-field">
-                <span>Số khách</span>
-                <select name="guests" defaultValue="2 khách" required>
-                  <option value="2 khách">2 khách</option>
-                  <option value="3 - 4 khách">3 - 4 khách</option>
-                  <option value="5 - 8 khách">5 - 8 khách</option>
-                  <option value="Trên 8 khách">Trên 8 khách</option>
-                </select>
-              </label>
+            <div className="modal-scroll-body">
+              <div className="form-row form-row--3col">
+                <label className="form-field form-field--date">
+                  <span>Ngày dùng bữa</span>
+                  <input
+                    type="date"
+                    name="date"
+                    defaultValue={todayStr}
+                    min={todayStr || undefined}
+                    required
+                  />
+                </label>
+                <label className="form-field">
+                  <span>Giờ đến</span>
+                  <select name="time" defaultValue="18:30" required>
+                    <option value="09:00">09:00</option>
+                    <option value="11:30">11:30</option>
+                    <option value="12:30">12:30</option>
+                    <option value="18:00">18:00</option>
+                    <option value="18:30">18:30</option>
+                    <option value="19:30">19:30</option>
+                  </select>
+                </label>
+                <label className="form-field">
+                  <span>Số khách</span>
+                  <select name="guests" defaultValue="2 khách" required>
+                    <option value="2 khách">2 khách</option>
+                    <option value="3 - 4 khách">3 - 4 khách</option>
+                    <option value="5 - 8 khách">5 - 8 khách</option>
+                    <option value="Trên 8 khách">Trên 8 khách</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="form-row form-row--2col">
+                <label className="form-field">
+                  <span>Họ và tên</span>
+                  <input type="text" name="name" placeholder="Nhập họ tên quý khách" required />
+                </label>
+                <label className="form-field">
+                  <span>Số điện thoại / Zalo</span>
+                  <input type="tel" name="phone" placeholder="09xx xxx xxx" required />
+                </label>
+              </div>
+
+              <div className="form-row">
+                <label className="form-field">
+                  <span>Lời nhắn (đặt món trước, lưu ý ăn chay...)</span>
+                  <textarea
+                    name="note"
+                    rows={2}
+                    value={bookingPrefillNote}
+                    onChange={(e) => setBookingPrefillNote(e.target.value)}
+                    placeholder="Ghi chú thêm cho Mộc Mây..."
+                  />
+                </label>
+              </div>
+
+              {bookingConfirmation && <p className="booking-success">{bookingConfirmation}</p>}
             </div>
 
-            <div className="form-row form-row--2col">
-              <label className="form-field">
-                <span>Họ và tên</span>
-                <input type="text" name="name" placeholder="Nhập họ tên quý khách" required />
-              </label>
-              <label className="form-field">
-                <span>Số điện thoại / Zalo</span>
-                <input type="tel" name="phone" placeholder="09xx xxx xxx" required />
-              </label>
+            <div className="modal-sticky-footer">
+              <button type="submit" className="booking-submit-btn">
+                Xác nhận đặt bàn
+              </button>
             </div>
-
-            <div className="form-row">
-              <label className="form-field">
-                <span>Lời nhắn (đặt món trước, lưu ý ăn chay...)</span>
-                <textarea
-                  name="note"
-                  rows={2}
-                  value={bookingPrefillNote}
-                  onChange={(e) => setBookingPrefillNote(e.target.value)}
-                  placeholder="Ghi chú thêm cho Mộc Mây..."
-                />
-              </label>
-            </div>
-
-            <button type="submit" className="booking-submit-btn">
-              Xác nhận đặt bàn
-            </button>
-            {bookingConfirmation && <p className="booking-success">{bookingConfirmation}</p>}
           </form>
         </div>
       </div>

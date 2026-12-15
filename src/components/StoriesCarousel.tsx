@@ -24,7 +24,7 @@ export function StoriesCarousel() {
   const computeOffset = useCallback((index: number) => {
     const track = trackRef.current;
     if (!track) return;
-    const firstCard = track.querySelector<HTMLElement>('.story-card');
+    const firstCard = track.querySelector<HTMLElement>('.postcard-item');
     if (!firstCard) return;
     const computedStyle = window.getComputedStyle(track);
     const gap = parseFloat(computedStyle.columnGap || computedStyle.gap || '0') || 0;
@@ -64,77 +64,90 @@ export function StoriesCarousel() {
 
   useEffect(() => {
     if (paused) return;
-    const id = window.setInterval(() => step(1), 6500);
+    const id = window.setInterval(() => step(1), 6800);
     return () => window.clearInterval(id);
   }, [paused, step, currentIndex]);
 
   return (
     <section className="stories-section" id="tan-man" aria-label="Đôi dòng tản mạn Mộc Mây">
       <div className="container">
-        <div className="stories-heading">
-          <span className="section-eyebrow">Đôi dòng tản mạn</span>
-          <h2>Mộc Mây dành cho những cuộc hẹn thân thương</h2>
-        </div>
-
-        <div className="stories-carousel-wrap">
-          <button
-            type="button"
-            className="story-arrow story-arrow--prev"
-            onClick={() => step(-1)}
-            aria-label="Bài trước"
-          >
-            <svg viewBox="0 0 10 16" fill="currentColor" aria-hidden="true">
-              <path d="M9 1L1 8L9 15V1Z" />
-            </svg>
-          </button>
-
-          <div
-            className="stories-viewport"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            onTouchStart={(e) => {
-              if (!e.touches[0]) return;
-              touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-            }}
-            onTouchEnd={(e) => {
-              if (!e.changedTouches[0]) return;
-              const dx = e.changedTouches[0].clientX - touchStart.current.x;
-              const dy = e.changedTouches[0].clientY - touchStart.current.y;
-              if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
-                if (dx < 0) step(1);
-                else step(-1);
-              }
-            }}
-          >
-            <div
-              className="stories-track"
-              ref={trackRef}
-              style={{ transform: `translate3d(-${offsetPx}px, 0, 0)` }}
-            >
-              {STORIES.map((item) => (
-                <article key={item.id} className="story-card">
-                  <h3 className="story-card-title">{item.title}</h3>
-                  <div className="story-quote">
-                    {item.paragraphs.map((p, idx) => (
-                      <p key={idx}>{p}</p>
-                    ))}
-                  </div>
-                  <p className="story-author">{item.author}</p>
-                </article>
-              ))}
-            </div>
+        <div className="stories-top-bar">
+          <div className="stories-heading">
+            <span className="section-eyebrow">Bưu thiếp từ gian bếp</span>
+            <h2>
+              <span className="nowrap">Đôi dòng tản mạn</span>{' '}
+              <span className="nowrap">cho những cuộc hẹn thân thương</span>
+            </h2>
           </div>
 
-          <button
-            type="button"
-            className="story-arrow story-arrow--next"
-            onClick={() => step(1)}
-            aria-label="Bài tiếp theo"
+          <div className="stories-nav-pills">
+            <button
+              type="button"
+              className="story-nav-btn"
+              onClick={() => step(-1)}
+              aria-label="Lá thư trước"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              className="story-nav-btn"
+              onClick={() => step(1)}
+              aria-label="Lá thư tiếp theo"
+            >
+              →
+            </button>
+          </div>
+        </div>
+
+        <div
+          className="stories-viewport"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onTouchStart={(e) => {
+            if (!e.touches[0]) return;
+            touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          }}
+          onTouchEnd={(e) => {
+            if (!e.changedTouches[0]) return;
+            const dx = e.changedTouches[0].clientX - touchStart.current.x;
+            const dy = e.changedTouches[0].clientY - touchStart.current.y;
+            if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+              if (dx < 0) step(1);
+              else step(-1);
+            }
+          }}
+        >
+          <div
+            className="stories-track"
+            ref={trackRef}
+            style={{ transform: `translate3d(-${offsetPx}px, 0, 0)` }}
           >
-            <svg viewBox="0 0 10 16" fill="currentColor" aria-hidden="true">
-              <path d="M1 1L9 8L1 15V1Z" />
-            </svg>
-          </button>
+            {STORIES.map((item, idx) => (
+              <article key={item.id} className="postcard-item">
+                <div className="postcard-inner">
+                  <div className="postcard-meta">
+                    <span className="postcard-stamp">MỘC MÂY · 0{idx + 1}</span>
+                    <span className="postcard-ornament" aria-hidden="true">
+                      ❦
+                    </span>
+                  </div>
+
+                  <h3 className="postcard-title">{item.title.replace(/^\d+\s*·\s*/, '')}</h3>
+
+                  <div className="postcard-body">
+                    {item.paragraphs.map((p, pIdx) => (
+                      <p key={pIdx}>{p}</p>
+                    ))}
+                  </div>
+
+                  <footer className="postcard-footer">
+                    <span className="postcard-author">{item.author}</span>
+                  </footer>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -158,7 +158,7 @@ export function Header() {
                 <circle cx="10.5" cy="20" r="1.4" fill="currentColor" />
                 <circle cx="17.5" cy="20" r="1.4" fill="currentColor" />
               </svg>
-              <span>Giỏ hàng</span>
+              <span className="header-cart-label">Giỏ hàng</span>
               <span className="cart-badge-count">{totalItems}</span>
             </button>
 

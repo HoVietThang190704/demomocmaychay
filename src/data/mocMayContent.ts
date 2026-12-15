@@ -21,17 +21,20 @@ export interface HighlightItem {
 export interface VenueSlideItem {
   id: number;
   name: string;
+  caption: string;
   image: string;
   alt: string;
 }
 
 export interface IngredientPillarItem {
   id: number;
+  code: string;
   image: string;
   alt: string;
   title: string;
   subtitle: string;
   description: string;
+  signatureDish: string;
 }
 
 export type MenuCategoryId =
@@ -189,18 +192,21 @@ export const VENUE_SLIDES: VenueSlideItem[] = [
   {
     id: 1,
     name: 'Mặt tiền Mộc Mây Chay',
+    caption: 'Nép mình yên ả dưới tán cây xanh trên đường Hùng Vương nối dài.',
     image: 'https://mocmaychay.vn/upload/file/ben-ngoai-moc-may.webp',
     alt: 'Bên ngoài nhà hàng Mộc Mây Chay',
   },
   {
     id: 2,
     name: 'Sảnh chính ấm cúng',
+    caption: 'Ánh đèn vàng dịu trên nền gỗ mộc, thoáng đãng cho những bữa cơm sum họp.',
     image: 'https://mocmaychay.vn/upload/filemanager/files/2026-10-25-1793243059.webp',
     alt: 'Không gian sảnh chính bên trong Mộc Mây Chay',
   },
   {
     id: 3,
     name: 'Góc bàn gỗ mộc mạc',
+    caption: 'Khoảng riêng tĩnh tại để thong thả dùng bữa và trò chuyện nhẹ nhàng.',
     image:
       'https://mocmaychay.vn/thumbs/1024x455x1/upload/news/2026/10/29/179326827620543840810207152201334384081020715220133h-1793268438.webp',
     alt: 'Góc bàn gỗ tối giản Mộc Mây Chay',
@@ -208,6 +214,7 @@ export const VENUE_SLIDES: VenueSlideItem[] = [
   {
     id: 4,
     name: 'Không gian thưởng trà & sum vầy',
+    caption: 'Nơi nhấp ngụm trà thơm và để nhịp thời gian chậm lại sau ngày dài.',
     image:
       'https://mocmaychay.vn/thumbs/1920x870x1/upload/news/2026/10/29/179326832687543840810207152201334384081020715220133h-1793272516.webp',
     alt: 'Không gian yên bình Mộc Mây Chay',
@@ -217,30 +224,36 @@ export const VENUE_SLIDES: VenueSlideItem[] = [
 export const INGREDIENT_PILLARS: IngredientPillarItem[] = [
   {
     id: 1,
+    code: '01',
     image: 'https://mocmaychay.vn/thumbs/420x545x1/upload/news/2026/10/05/material-1-1791181993.webp',
     alt: 'Gạo Nông Sản Việt',
     title: 'Gạo Nông Sản',
     subtitle: 'Dẻo thơm thuần khiết từ đất Việt',
     description:
       'Hạt gạo được chọn lọc từ những cánh đồng phù sa màu mỡ, giữ trọn độ dẻo bùi và hương thơm đồng nội, nâng niu từng chén cơm chay ấm nóng như bữa cơm nhà.',
+    signatureDish: 'Cơm Hấp Lá Sen',
   },
   {
     id: 2,
+    code: '02',
     image: 'https://mocmaychay.vn/thumbs/420x545x1/upload/news/2026/10/05/material-2-1791182005.webp',
     alt: 'Nấm Việt tươi ngon',
     title: 'Nấm Việt',
-    subtitle: 'Tinh túy từ thiên nhiên',
+    subtitle: 'Tinh túy ngọt lành tự nhiên',
     description:
       'Nấm đùi gà, nấm đông cô và các loại nấm tươi bản địa mang lại vị ngọt thanh tự nhiên mà không cần gia vị cầu kỳ, tạo chiều sâu cho các món kho, xào và nước dùng lẩu.',
+    signatureDish: 'Chân Nấm Kho Sả',
   },
   {
     id: 3,
+    code: '03',
     image: 'https://mocmaychay.vn/thumbs/420x545x1/upload/news/2026/10/05/material-3-1791182018.webp',
     alt: 'Sen Việt thanh mát',
     title: 'Sen Việt',
-    subtitle: 'Bùi thơm, thanh mát',
+    subtitle: 'Bùi thơm, thanh khiết miền sông nước',
     description:
       'Từ ngó sen giòn mát, hạt sen bùi dịu đến lá sen ướp hương cơm hấp, mỗi thành phần từ sen đều gợi nhắc sự thanh tịnh, nhẹ nhàng cho thực khách muốn sống chậm.',
+    signatureDish: 'Gỏi Ngó Sen',
   },
 ];
 

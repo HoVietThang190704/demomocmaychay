@@ -36,6 +36,9 @@ export function CartDrawer() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('vietqr');
   const [completedOrder, setCompletedOrder] = useState<CompletedOrder | null>(null);
   const [copiedNote, setCopiedNote] = useState(false);
+  const [dragY, setDragY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartY = React.useRef<number | null>(null);
 
   const shippingFee = useMemo(() => {
     if (fulfillment === 'pickup' || subtotal === 0 || subtotal >= 300000) return 0;
@@ -50,9 +53,35 @@ export function CartDrawer() {
   }, [subtotal]);
 
   const handleClose = () => {
+    setDragY(0);
+    setIsDragging(false);
     closeCart();
     if (step === 'success') {
       setStep('cart');
+    }
+  };
+
+  const handleSheetTouchStart = (e: React.TouchEvent) => {
+    if (!e.touches[0]) return;
+    dragStartY.current = e.touches[0].clientY;
+    setIsDragging(true);
+  };
+
+  const handleSheetTouchMove = (e: React.TouchEvent) => {
+    if (dragStartY.current === null || !e.touches[0]) return;
+    const delta = e.touches[0].clientY - dragStartY.current;
+    if (delta > 0) {
+      setDragY(delta);
+    }
+  };
+
+  const handleSheetTouchEnd = () => {
+    setIsDragging(false);
+    dragStartY.current = null;
+    if (dragY > 72) {
+      handleClose();
+    } else {
+      setDragY(0);
     }
   };
 
@@ -108,21 +137,39 @@ export function CartDrawer() {
       <aside
         className={`cart-drawer ${isCartOpen ? 'is-open' : ''}`}
         aria-label="Giỏ hàng và thanh toán online"
+        style={
+          dragY > 0
+            ? {
+                transform: `translateY(${dragY}px)`,
+                transition: isDragging ? 'none' : undefined,
+              }
+            : undefined
+        }
       >
-        <div className="cart-drawer-header">
-          <h2 className="cart-drawer-title">
-            {step === 'cart' && `Giỏ hàng Mộc Mây (${totalItems})`}
-            {step === 'checkout' && 'Thanh toán đơn hàng'}
-            {step === 'success' && 'Đặt hàng thành công'}
-          </h2>
-          <button
-            type="button"
-            className="cart-drawer-close"
-            onClick={handleClose}
-            aria-label="Đóng giỏ hàng"
-          >
-            ✕
-          </button>
+        <div
+          className="cart-sheet-top"
+          onTouchStart={handleSheetTouchStart}
+          onTouchMove={handleSheetTouchMove}
+          onTouchEnd={handleSheetTouchEnd}
+        >
+          <div className="sheet-grabber-zone sheet-grabber-zone--green" aria-hidden="true">
+            <span className="sheet-grabber sheet-grabber--light" />
+          </div>
+          <div className="cart-drawer-header">
+            <h2 className="cart-drawer-title">
+              {step === 'cart' && `Giỏ hàng Mộc Mây (${totalItems})`}
+              {step === 'checkout' && 'Thanh toán đơn hàng'}
+              {step === 'success' && 'Đặt hàng thành công'}
+            </h2>
+            <button
+              type="button"
+              className="cart-drawer-close"
+              onClick={handleClose}
+              aria-label="Đóng giỏ hàng"
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
         <div className="cart-steps-bar">

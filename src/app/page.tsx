@@ -3,9 +3,9 @@ import { ShopProvider } from '@/components/ShopContext';
 import { Header } from '@/components/Header';
 import { HeroCarousel } from '@/components/HeroCarousel';
 import { HighlightsIntroSection } from '@/components/HighlightsIntroSection';
-import { VenueCarousel } from '@/components/VenueCarousel';
 import { PillarsSection } from '@/components/PillarsSection';
 import { MenuOrderSection } from '@/components/MenuOrderSection';
+import { VenueCarousel } from '@/components/VenueCarousel';
 import { PhilosophySection } from '@/components/PhilosophySection';
 import { StoriesCarousel } from '@/components/StoriesCarousel';
 import { Footer } from '@/components/Footer';
@@ -18,9 +18,9 @@ export default function HomePage() {
       <main id="top">
         <HeroCarousel />
         <HighlightsIntroSection />
-        <VenueCarousel />
         <PillarsSection />
         <MenuOrderSection />
+        <VenueCarousel />
         <PhilosophySection />
         <StoriesCarousel />
       </main>
